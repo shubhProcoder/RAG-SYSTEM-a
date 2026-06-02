@@ -1,0 +1,25 @@
+# Environment variables (contains API keys - NEVER commit)
+.env
+
+# Uploaded PDFs (user data)
+uploaded_pdfs/
+
+# ChromaDB vector database (generated data)
+chroma_db/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv/
+.venv/
+
+# Local data & caches
+.DS_Store
+storage/
+uploads/
+*.pkl
+*.log
+backend/enrichment_cache.json*
+
