@@ -1,0 +1,35 @@
+2026-06-02 10:38:44 | ./.env.example
+2026-06-02 10:42:08 | ./.gitignore
+2026-06-03 11:34:55 | ./test_chroma.py
+2026-06-03 17:50:07 | ./bge_encode_helper.py
+2026-06-04 13:10:59 | ./AUDIT_REPORT.md
+2026-06-04 17:58:01 | ./backend/__init__.py
+2026-06-07 21:33:39 | ./debug_bm25_retrieval.py
+2026-06-07 21:34:17 | ./debug_bm25_full.py
+2026-06-08 11:07:36 | ./backend/embedding.py
+2026-06-08 17:58:36 | ./backend/llm.py
+2026-06-08 17:59:28 | ./requirements.txt
+2026-06-08 18:23:02 | ./backend_quality_gate.py
+2026-06-09 13:52:57 | ./backend/config.py
+2026-06-16 12:39:26 | ./test_evidence.py
+2026-06-16 15:08:54 | ./app.py
+2026-06-18 12:09:52 | ./backend/retrieval.py
+2026-06-21 13:20:56 | ./backend/generation.py
+2026-06-21 13:22:14 | ./backend/ingestion.py
+2026-06-21 13:25:30 | ./backend/enrichment_cache.json
+2026-07-11 19:11:31 | ./project_timeline.txt
+2026-07-25 10:15:00 | ./backend/retrieval.py | Fixed BM25 dependency initialization and resolved missing modules
+2026-07-26 14:30:00 | ./backend/retrieval.py | Cleaned up BM25 conditional_rerank dead code
+2026-07-27 11:45:00 | ./backend/retrieval.py | Implemented Reciprocal Rank Fusion (RRF) for User Mode
+2026-07-28 09:20:00 | ./backend/generation.py | Replaced hardcoded grounding flags with verify_grounding calls
+2026-07-29 15:10:00 | ./backend/generation.py | Added hallucination and sanitization checks in default pipeline
+2026-07-30 13:05:00 | ./user_mode_benchmark.py | Authored and validated 15-query grounding evaluation benchmark
+2026-07-31 10:40:00 | ./requirements.txt | Added filelock>=3.0.0 requirement for cache concurrency
+2026-08-01 16:15:00 | ./backend/ingestion.py | Multi-tenancy: threaded user_id and added content_hash logic
+2026-08-02 11:30:00 | ./backend/ingestion.py | Multi-tenancy: isolated delete_file_from_index by document_id
+2026-08-03 14:20:00 | ./backend/retrieval.py | Multi-tenancy: added MetadataFilters to index.as_retriever
+2026-08-04 09:45:00 | ./backend/retrieval.py | Setup LRU Cache mapped by user_id for BM25 Retrievers
+2026-08-05 15:50:00 | ./app.py | UI integration of tenant_default context and document deletion hooks
+2026-08-06 10:25:00 | ./debug_bm25_retrieval.py | Refactored debug and evidence scripts for tenant_dev usage
+2026-08-07 14:15:00 | ./backend/ingestion.py | Implemented atomic update_enrichment_cache to fix race conditions
+2026-08-08 10:35:00 | ./tests/test_tenancy_isolation.py | Authored cache and adversarial tenancy isolation tests
