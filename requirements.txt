@@ -1,0 +1,38 @@
+# ============================================
+# RAG Chatbot - Dependencies (simplified)
+# ============================================
+
+# Web UI framework
+streamlit>=1.30.0
+
+# Load environment variables (.env file)
+python-dotenv>=1.0.0
+
+# PDF text extraction
+PyMuPDF>=1.23.0
+
+# Core RAG framework (includes core, retrieval, etc.)
+llama-index==0.14.15
+
+# Vector store integration
+llama-index-vector-stores-chroma>=0.1.0
+
+# OpenAI-like LLM wrapper for Grok (xAI)
+llama-index-llms-openai-like>=0.1.0
+
+# Local embeddings (via sentence-transformers)
+sentence-transformers>=2.2.0
+
+# OpenAI-compatible client (required by openai-like wrapper)
+openai>=1.0.0
+
+# Vector database (local, no server needed)
+chromadb>=0.4.0
+
+# Concurrency safety for enrichment cache
+filelock>=3.0.0
+
+# BM25 keyword retrieval (hybrid search)
+# bm25s is the backend used by llama-index-retrievers-bm25 (replaces rank-bm25)
+llama-index-retrievers-bm25==0.7.1
+bm25s==0.3.9
