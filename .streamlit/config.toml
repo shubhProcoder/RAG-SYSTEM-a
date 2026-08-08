@@ -1,0 +1,36 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║          Cognitive RAG — Streamlit Theme Configuration          ║
+# ║      Enterprise Dark Mode · Royal Blue Accent · Sans-Serif      ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+[theme]
+# ── Base & Background ────────────────────────────────────────────────────────
+# Deep charcoal base — reduces eye strain during long research sessions
+base                  = "dark"
+
+# Primary workspace background: near-black with a very subtle blue-tinted dark
+backgroundColor       = "#0F1117"
+
+# Sidebar & widget secondary background: slightly elevated surface layer
+secondaryBackgroundColor = "#1A1D2E"
+
+# ── Typography ───────────────────────────────────────────────────────────────
+# System sans-serif stack for a native, OS-native application feel
+font                  = "sans serif"
+
+# Body text: soft off-white — easier on eyes than pure #FFFFFF
+textColor             = "#E2E8F0"
+
+# ── Brand Accent ─────────────────────────────────────────────────────────────
+# Royal Blue — professional, vibrant, communicates intelligence & trust
+primaryColor          = "#4D7EFF"
+
+# ── Server Settings ──────────────────────────────────────────────────────────
+[server]
+headless              = true
+enableCORS            = false
+enableXsrfProtection  = true
+
+# ── Browser / Client Settings ────────────────────────────────────────────────
+[browser]
+gatherUsageStats      = false
