@@ -16,7 +16,12 @@ XAI_MODEL = os.getenv("XAI_MODEL", "grok-2-latest").strip()
 # Local BGE Embeddings
 EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
-# Local ChromaDB Vector Store
+# Pinecone Vector Store
+PINECONE_API_KEY = os.getenv("PINECONE_API_KEY", "").strip()
+PINECONE_INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "rag-index").strip()
+VECTOR_STORE_BACKEND = os.getenv("VECTOR_STORE_BACKEND", "pinecone").strip().lower()
+
+# Local ChromaDB Vector Store (deprecated)
 CHROMA_DB_PATH = str(BASE_DIR / "chroma_db")
 CHROMA_COLLECTION_NAME = "rag_collection"
 
