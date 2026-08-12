@@ -29,14 +29,33 @@ from backend.config import (
     TOP_K,
     RERANK_TOP_N,
     RERANK_MODEL
-)
+) 
 from backend.llm import get_llm
 from backend.embedding import get_embedding_model
 from backend.ingestion import (
-    get_vector_index, 
-    get_chroma_collection,
-    get_index_stats
+    get_index_stats,
+    get_storage
 )
+from llama_index.core.retrievers import BaseRetriever
+from llama_index.core.schema import NodeWithScore
+
+class CustomVectorRetriever(BaseRetriever):
+    def __init__(self, user_id: str, top_k: int):
+        self.user_id = user_id
+        self.top_k = top_k
+        self.store = get_storage()
+        self.embed_model = get_embedding_model()
+        super().__init__()
+
+    def _retrieve(self, query_bundle: QueryBundle) -> list[NodeWithScore]:
+        query_embedding = self.embed_model.get_text_embedding(query_bundle.query_str)
+        raw_results = self.store.search(self.user_id, query_embedding, self.top_k)
+        
+        nodes = []
+        for res in raw_results:
+            node = TextNode(text=res["text"], id_=res["id"], metadata=res["metadata"])
+            nodes.append(NodeWithScore(node=node, score=res["score"]))
+        return nodes
 
 # --- Caching singletons to avoid re-instantiation overhead ---
 _reranker_instance = None
@@ -155,21 +174,13 @@ def build_bm25_retriever(user_id: str, top_k: int = 6):
             _bm25_cache[user_id] = val
             return val["retriever"]
 
-    collection = get_chroma_collection()
-    results = collection.get(where={"user_id": user_id}, include=["documents", "metadatas"])
-
-    if not results or not results.get("ids"):
+    store = get_storage()
+    nodes = store.get_all_nodes(user_id)
+    
+    if not nodes:
         if user_id in _bm25_cache:
             del _bm25_cache[user_id]
         return None
-
-    nodes = []
-    for doc_text, meta, node_id in zip(
-        results.get("documents", []),
-        results.get("metadatas", []),
-        results.get("ids", [])
-    ):
-        nodes.append(TextNode(text=doc_text, id_=node_id, metadata=meta))
 
     if not nodes:
         if user_id in _bm25_cache:
@@ -223,7 +234,6 @@ def generate_query_rewrites(query: str, num_queries: int = 3) -> list[str]:
 
 
 def retrieve_user(user_id: str, query: str, timings: dict) -> tuple[list, list]:
-    index = get_vector_index()
     corpus_size = get_corpus_size(user_id)
     FAST_TOP_K = min(12, corpus_size) if corpus_size > 0 else 4
     FAST_RERANK_TOP_N = min(8, FAST_TOP_K)
@@ -237,8 +247,7 @@ def retrieve_user(user_id: str, query: str, timings: dict) -> tuple[list, list]:
             query_rewrites = generate_query_rewrites(query, num_queries=2)
             
     with timer("retrieve_vector", timings):
-        filters = MetadataFilters(filters=[MetadataFilter(key="user_id", value=user_id, operator=FilterOperator.EQ)])
-        vector_retriever = index.as_retriever(similarity_top_k=FAST_TOP_K, filters=filters)
+        vector_retriever = CustomVectorRetriever(user_id=user_id, top_k=FAST_TOP_K)
         v_nodes = vector_retriever.retrieve(query)
 
         bm25_retriever = build_bm25_retriever(user_id, top_k=FAST_TOP_K)
@@ -269,9 +278,7 @@ def retrieve_debug(user_id: str, query: str, timings: dict) -> tuple[list, list]
         query_rewrites = generate_query_rewrites(query, num_queries=3)
         
     with timer("retrieve_fusion", timings):
-        index = get_vector_index()
-        filters = MetadataFilters(filters=[MetadataFilter(key="user_id", value=user_id, operator=FilterOperator.EQ)])
-        vector_retriever = index.as_retriever(similarity_top_k=DEBUG_TOP_K, filters=filters)
+        vector_retriever = CustomVectorRetriever(user_id=user_id, top_k=DEBUG_TOP_K)
         bm25_retriever = build_bm25_retriever(user_id, top_k=DEBUG_TOP_K)
         
         retrievers = [vector_retriever]
@@ -368,15 +375,7 @@ def retrieve_research(user_id: str, query: str, timings: dict) -> tuple[list, li
             
     # 3. Vector and BM25 retrievals
     with timer("multi_retrieval", timings):
-        index = get_vector_index()
-        filters = MetadataFilters(filters=[MetadataFilter(key="user_id", value=user_id, operator=FilterOperator.EQ)])
-        
-        # Semantic vector retrievers (with MMR for diversity)
-        vector_retriever_mmr = index.as_retriever(
-            similarity_top_k=RESEARCH_TOP_K, 
-            vector_store_query_mode="mmr",
-            filters=filters
-        )
+        vector_retriever_mmr = CustomVectorRetriever(user_id=user_id, top_k=RESEARCH_TOP_K)
         
         # Retrieve on HyDE query
         vector_nodes_hyde = vector_retriever_mmr.retrieve(hyde_query) if hyde_query != query else []
