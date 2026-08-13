@@ -13,22 +13,22 @@ import filelock
 
 logger = logging.getLogger(__name__)
 
-import chromadb
 import fitz
-
 import pytesseract
 tesseract_cmd = os.environ.get("TESSERACT_CMD") or shutil.which("tesseract")
 if tesseract_cmd:
     pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 from PIL import Image
 
-from llama_index.core import Document, Settings, StorageContext, VectorStoreIndex
+from llama_index.core import Document, Settings
 from llama_index.core.node_parser import SentenceSplitter, MarkdownElementNodeParser
-from llama_index.vector_stores.chroma import ChromaVectorStore
+
+from backend.vectorstore import VectorStore
+from backend.chroma_store import ChromaVectorStore
+from backend.pinecone_store import PineconeVectorStore
 
 from backend.config import (
-    CHROMA_DB_PATH,
-    CHROMA_COLLECTION_NAME,
+    VECTOR_STORE_BACKEND,
     UPLOAD_FOLDER,
     CHUNK_SIZE,
     CHUNK_OVERLAP,
@@ -236,60 +236,32 @@ Now, process the following page content:
 """
 
 
-def get_chroma_collection():
-    db = chromadb.PersistentClient(path=CHROMA_DB_PATH)
-    return db.get_or_create_collection(CHROMA_COLLECTION_NAME)
-
-
-def get_vector_store() -> ChromaVectorStore:
-    collection = get_chroma_collection()
-    return ChromaVectorStore(chroma_collection=collection)
-
-
-def get_vector_index() -> VectorStoreIndex:
-    # Ensure local embedding model is set before accessing Settings.embed_model
-    Settings.embed_model = get_embedding_model()
-    vector_store = get_vector_store()
-    storage_context = StorageContext.from_defaults(vector_store=vector_store)
-    return VectorStoreIndex.from_vector_store(
-        vector_store=vector_store,
-        storage_context=storage_context,
-        embed_model=Settings.embed_model,
-    )
+def get_storage() -> VectorStore:
+    """Returns the active VectorStore implementation."""
+    if VECTOR_STORE_BACKEND == "pinecone":
+        return PineconeVectorStore()
+    return ChromaVectorStore()
 
 
 def get_indexed_files(user_id: str) -> list[dict]:
-    collection = get_chroma_collection()
-    results = collection.get(where={"user_id": user_id}, include=["metadatas"])
-
-    metadatas = results.get("metadatas", []) or []
-    files_map = {}
-
-    for meta in metadatas:
-        if meta and "file_name" in meta and "document_id" in meta:
-            doc_id = meta["document_id"]
-            if doc_id not in files_map:
-                files_map[doc_id] = {"file_name": meta["file_name"], "document_id": doc_id}
-
-    return sorted(list(files_map.values()), key=lambda x: x["file_name"])
+    store = get_storage()
+    return store.list_documents(user_id)
 
 
 def is_file_indexed(user_id: str, content_hash: str) -> bool:
-    collection = get_chroma_collection()
-    results = collection.get(where={"$and": [{"user_id": user_id}, {"content_hash": content_hash}]})
-    return len(results.get("ids", [])) > 0
+    store = get_storage()
+    return store.is_document_indexed(user_id, content_hash)
 
 
 def delete_file_from_index(user_id: str, document_id: str):
-    collection = get_chroma_collection()
-    collection.delete(where={"$and": [{"user_id": user_id}, {"document_id": document_id}]})
-    print(f"Deleted {document_id} from ChromaDB index.")
+    store = get_storage()
+    store.delete_document(user_id, document_id)
 
 
 def get_index_stats(user_id: str) -> tuple[int, list[dict]]:
-    collection = get_chroma_collection()
-    count = len(collection.get(where={"user_id": user_id}).get("ids", []))
-    files = get_indexed_files(user_id)
+    store = get_storage()
+    count = store.get_corpus_size(user_id)
+    files = store.list_documents(user_id)
     return count, files
 
 
@@ -558,19 +530,20 @@ def index_pdf(filename: str, user_id: str) -> int:
     Settings.embed_model = get_embedding_model()
     Settings.node_parser = node_parser
 
-    vector_store = get_vector_store()
-    storage_context = StorageContext.from_defaults(vector_store=vector_store)
-
-    # Index documents with chunking + embeddings
-    VectorStoreIndex.from_documents(
-    documents,
-    storage_context=storage_context,
-    embed_model=Settings.embed_model
-)
+    # Chunk the documents
+    nodes = node_parser.get_nodes_from_documents(documents)
+    
+    # Get embeddings for each node
+    embed_model = Settings.embed_model
+    embeddings = [embed_model.get_text_embedding(node.get_content()) for node in nodes]
+    
+    # Store directly into our VectorStore interface
+    store = get_storage()
+    store.add_nodes(user_id, document_id, nodes, embeddings)
 
     # Debug: validate stored count
-    collection = get_chroma_collection()
-    print(f"Successfully indexed {filename} ({len(documents)} pages).")
-    print(f"Chroma vector count: {collection.count()}")
+    print(f"Successfully indexed {filename} ({len(documents)} pages, {len(nodes)} chunks).")
+    if hasattr(store, 'get_total_count'):
+        print(f"Chroma vector count: {store.get_total_count()}")
 
     return len(documents)
