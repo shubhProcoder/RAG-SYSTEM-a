@@ -1,0 +1,55 @@
+# ── Git ──────────────────────────────────────────────────────
+.git
+.gitignore
+
+# ── Python ───────────────────────────────────────────────────
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.egg-info
+
+# ── Node / Frontend build tools ──────────────────────────────
+frontend/node_modules
+frontend/.env.development
+
+# ── Secrets ──────────────────────────────────────────────────
+.env
+.env.*
+!frontend/.env.production
+
+# ── Local data (not needed in production image) ──────────────
+chroma_db
+storage
+uploaded_pdfs
+*.pkl
+*.log
+
+# ── IDE / OS ─────────────────────────────────────────────────
+.DS_Store
+.vscode
+.idea
+*.swp
+*.swo
+
+# ── Streamlit (local demo only) ──────────────────────────────
+.streamlit
+
+# ── Temporary / debug files ──────────────────────────────────
+fsck.txt
+log.txt
+reflog.txt
+debug_*.py
+test_*.py
+backend_quality_gate.py
+user_mode_benchmark.py
+benchmark_results.md
+project_timeline.txt
+bge_encode_helper.py
+ui_theme.py
+tests/
+
+# ── Gemini agent artifacts ───────────────────────────────────
+.agents
+.gemini

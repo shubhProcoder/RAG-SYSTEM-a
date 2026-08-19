@@ -22,4 +22,9 @@ uploads/
 *.pkl
 *.log
 backend/enrichment_cache.json*
-
+scratch/
+fsck.txt
+log.txt
+reflog.txt
+frontend/dist/
+frontend/node_modules/
