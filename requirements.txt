@@ -2,7 +2,7 @@
 # RAG Chatbot - Dependencies (simplified)
 # ============================================
 
-# Web UI framework
+# Web UI framework (local demo only)
 streamlit>=1.30.0
 
 # Load environment variables (.env file)
@@ -36,3 +36,13 @@ filelock>=3.0.0
 # bm25s is the backend used by llama-index-retrievers-bm25 (replaces rank-bm25)
 llama-index-retrievers-bm25==0.7.1
 bm25s==0.3.9
+
+# ── Production API Layer (Task 6A+) ──────────────────────────
+# FastAPI + ASGI server
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9
+
+# Pinecone production vector storage
+pinecone-client>=5.0.0
+
