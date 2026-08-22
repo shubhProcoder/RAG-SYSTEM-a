@@ -20,6 +20,7 @@ except Exception as e:
 
 # Load BM25Retriever via file path (fallback if package import fails)
 try:
+    # pyrefly: ignore [missing-import]
     from llama_index.retrievers.bm25.base import BM25Retriever
     print('BM25Retriever import succeeded (package)')
     bm25_available = True
