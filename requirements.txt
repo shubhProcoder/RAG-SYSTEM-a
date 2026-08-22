@@ -11,6 +11,10 @@ python-dotenv>=1.0.0
 # PDF text extraction
 PyMuPDF>=1.23.0
 
+# OCR fallback (pytesseract is the Python wrapper; Tesseract binary installed via Dockerfile)
+pytesseract>=0.3.10
+Pillow>=10.0.0
+
 # Core RAG framework (includes core, retrieval, etc.)
 llama-index==0.14.15
 

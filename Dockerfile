@@ -20,12 +20,13 @@ RUN npm run build
 # ── Stage 2: Python Production Runtime ───────────────────────
 FROM python:3.11-slim AS production
 
-# System dependencies for PyMuPDF and sentence-transformers
+# System dependencies for PyMuPDF, OCR (Tesseract), and sentence-transformers
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libmupdf-dev \
         gcc \
         g++ \
+        tesseract-ocr \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
