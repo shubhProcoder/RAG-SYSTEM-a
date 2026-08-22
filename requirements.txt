@@ -23,6 +23,9 @@ llama-index-llms-openai-like>=0.1.0
 # Local embeddings (via sentence-transformers)
 sentence-transformers>=2.2.0
 
+# LlamaIndex ↔ HuggingFace embedding integration
+llama-index-embeddings-huggingface>=0.2.0
+
 # OpenAI-compatible client (required by openai-like wrapper)
 openai>=1.0.0
 
@@ -44,5 +47,5 @@ uvicorn[standard]>=0.30.0
 python-multipart>=0.0.9
 
 # Pinecone production vector storage
-pinecone-client>=5.0.0
+pinecone>=5.0.0
 
