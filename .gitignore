@@ -1,30 +1,40 @@
-# Environment variables (contains API keys - NEVER commit)
-.env
-
-# Uploaded PDFs (user data)
-uploaded_pdfs/
-
-# ChromaDB vector database (generated data)
-chroma_db/
-
-# Python cache
+# Python
 __pycache__/
-*.pyc
-
-# Virtual environment
-venv/
+*.py[cod]
 .venv/
+venv/
 
-# Local data & caches
-.DS_Store
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Node
+frontend/node_modules/
+frontend/dist/
+node_modules/
+dist/
+
+# Local storage
+chroma_db/
 storage/
+uploaded_pdfs/
 uploads/
 *.pkl
-*.log
 backend/enrichment_cache.json*
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Test artifacts
 scratch/
 fsck.txt
 log.txt
 reflog.txt
-frontend/dist/
-frontend/node_modules/
