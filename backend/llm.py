@@ -10,23 +10,27 @@ _llm_instance = None
 
 def get_llm() -> OpenAILike:
     """
-    Initializes and returns an OpenAILike wrapper configured for Grok (xAI).
+    Initializes and returns an OpenAILike wrapper configured for Groq / Grok (xAI) / OpenAI-compatible provider.
     Uses a module-level cache so the client is created only once.
-    Raises ValueError if XAI_API_KEY is missing.
     """
+    import os
     global _llm_instance
     if _llm_instance is not None:
         return _llm_instance
 
-    if not XAI_API_KEY:
+    key = (os.getenv("GROQ_API_KEY") or os.getenv("XAI_API_KEY") or XAI_API_KEY or "").strip().strip('"').strip("'")
+    if not key:
         raise ValueError(
-            "XAI_API_KEY is not set. Please set the key in the .env file."
+            "Neither GROQ_API_KEY nor XAI_API_KEY is set. Please set the key in Railway / .env."
         )
 
+    base_url = (os.getenv("XAI_BASE_URL") or XAI_BASE_URL).strip().strip('"').strip("'")
+    model_name = (os.getenv("XAI_MODEL") or XAI_MODEL).strip().strip('"').strip("'")
+
     _llm_instance = OpenAILike(
-        model=XAI_MODEL,
-        api_key=XAI_API_KEY,
-        api_base=XAI_BASE_URL,
+        model=model_name,
+        api_key=key,
+        api_base=base_url,
         temperature=0.1,
         max_tokens=1500,
         timeout=60.0,
@@ -49,21 +53,24 @@ def verify_llm_connection():
     model availability, and API key validity.
     Logs warnings or raises exceptions based on failure severity.
     """
+    import os
     import logging
     logger = logging.getLogger(__name__)
     
-    if not XAI_API_KEY:
-        logger.warning("LLM Verification Skipped: XAI_API_KEY is not set.")
+    key = (os.getenv("GROQ_API_KEY") or os.getenv("XAI_API_KEY") or XAI_API_KEY or "").strip().strip('"').strip("'")
+    if not key:
+        logger.warning("LLM Verification Skipped: Neither GROQ_API_KEY nor XAI_API_KEY is set.")
         return
 
+    base_url = (os.getenv("XAI_BASE_URL") or XAI_BASE_URL).strip().strip('"').strip("'")
+    model_name = (os.getenv("XAI_MODEL") or XAI_MODEL).strip().strip('"').strip("'")
+
     try:
-        logger.info(f"Verifying LLM connection to {XAI_MODEL} at {XAI_BASE_URL}...")
+        logger.info(f"Verifying LLM connection to {model_name} at {base_url}...")
         llm = get_llm()
         # A lightweight prompt
         response = llm.complete("Ping. Respond with 'Pong' only.")
         logger.info(f"LLM Verification Successful. Received: {str(response).strip()}")
     except Exception as e:
         logger.error(f"LLM Verification Failed: {e}", exc_info=True)
-        # We raise the exception to surface it clearly during startup testing,
-        # but the caller can decide whether to crash the app or just log it.
         raise RuntimeError(f"Failed to verify LLM connection: {e}")

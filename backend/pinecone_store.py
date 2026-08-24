@@ -23,11 +23,13 @@ class PineconeVectorStore(VectorStore):
     """VectorStore implementation backed by Pinecone."""
 
     def __init__(self):
-        if not PINECONE_API_KEY:
+        import os
+        api_key = (os.getenv("PINECONE_API_KEY") or PINECONE_API_KEY or "").strip().strip('"').strip("'")
+        if not api_key:
             raise ValueError("PINECONE_API_KEY must be set in the environment.")
         
-        self.pc = Pinecone(api_key=PINECONE_API_KEY)
-        self.index_name = PINECONE_INDEX_NAME
+        self.pc = Pinecone(api_key=api_key)
+        self.index_name = (os.getenv("PINECONE_INDEX_NAME") or PINECONE_INDEX_NAME or "rag-index").strip().strip('"').strip("'")
         
         # Ensure index exists
         existing_indexes = [index_info["name"] for index_info in self.pc.list_indexes()]
