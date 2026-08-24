@@ -236,11 +236,19 @@ Now, process the following page content:
 """
 
 
+_storage_instance = None
+
 def get_storage() -> VectorStore:
     """Returns the active VectorStore implementation."""
+    global _storage_instance
+    if _storage_instance is not None:
+        return _storage_instance
+
     if VECTOR_STORE_BACKEND == "pinecone":
-        return PineconeVectorStore()
-    return ChromaVectorStore()
+        _storage_instance = PineconeVectorStore()
+    else:
+        _storage_instance = ChromaVectorStore()
+    return _storage_instance
 
 
 def get_indexed_files(user_id: str) -> list[dict]:

@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.api.routes import chat, documents, health
 from backend.config import validate_config
+from backend.llm import verify_llm_connection
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +69,8 @@ async def on_startup() -> None:
     )
     logger.info("RAG System API starting up (Task 6A)...")
     validate_config()
+    # P1.5 Verification: Ping LLM to ensure reachability
+    verify_llm_connection()
     logger.info("Config validated. API ready.")
 
 

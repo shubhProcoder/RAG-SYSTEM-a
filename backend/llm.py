@@ -41,3 +41,29 @@ def setup_global_llm():
     llm = get_llm()
     Settings.llm = llm
     return llm
+
+
+def verify_llm_connection():
+    """
+    Attempts a lightweight LLM generation to verify connectivity,
+    model availability, and API key validity.
+    Logs warnings or raises exceptions based on failure severity.
+    """
+    import logging
+    logger = logging.getLogger(__name__)
+    
+    if not XAI_API_KEY:
+        logger.warning("LLM Verification Skipped: XAI_API_KEY is not set.")
+        return
+
+    try:
+        logger.info(f"Verifying LLM connection to {XAI_MODEL} at {XAI_BASE_URL}...")
+        llm = get_llm()
+        # A lightweight prompt
+        response = llm.complete("Ping. Respond with 'Pong' only.")
+        logger.info(f"LLM Verification Successful. Received: {str(response).strip()}")
+    except Exception as e:
+        logger.error(f"LLM Verification Failed: {e}", exc_info=True)
+        # We raise the exception to surface it clearly during startup testing,
+        # but the caller can decide whether to crash the app or just log it.
+        raise RuntimeError(f"Failed to verify LLM connection: {e}")
