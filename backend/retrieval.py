@@ -225,7 +225,7 @@ def _cached_generate_query_rewrites(query_hash: str, query: str, llm_id: int, nu
 
 
 def generate_query_rewrites(query: str, num_queries: int = 3) -> list[str]:
-    """Uses LLM (Grok) to rewrite query. Cached to save API latency."""
+    """Uses LLM (Groq Cloud) to rewrite query. Cached to save API latency."""
     query_hash = hashlib.md5(query.encode()).hexdigest()
     # pass id of get_llm() to handle different instances, though it's a singleton now
     llm_id = id(get_llm())

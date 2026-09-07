@@ -2,7 +2,7 @@
 from llama_index.llms.openai_like import OpenAILike
 # pyrefly: ignore [missing-import]
 from llama_index.core import Settings
-from backend.config import XAI_API_KEY, XAI_BASE_URL, XAI_MODEL
+from backend.config import GROQ_API_KEY, GROQ_BASE_URL, GROQ_MODEL
 
 # Module-level singleton — avoids re-creating the client on every call
 _llm_instance = None
@@ -10,7 +10,7 @@ _llm_instance = None
 
 def get_llm() -> OpenAILike:
     """
-    Initializes and returns an OpenAILike wrapper configured for Groq / Grok (xAI) / OpenAI-compatible provider.
+    Initializes and returns an OpenAILike wrapper configured for Groq Cloud.
     Uses a module-level cache so the client is created only once.
     """
     import os
@@ -18,14 +18,14 @@ def get_llm() -> OpenAILike:
     if _llm_instance is not None:
         return _llm_instance
 
-    key = (os.getenv("GROQ_API_KEY") or os.getenv("XAI_API_KEY") or XAI_API_KEY or "").strip().strip('"').strip("'")
+    key = (os.getenv("GROQ_API_KEY") or os.getenv("XAI_API_KEY") or GROQ_API_KEY or "").strip().strip('"').strip("'")
     if not key:
         raise ValueError(
-            "Neither GROQ_API_KEY nor XAI_API_KEY is set. Please set the key in Railway / .env."
+            "GROQ_API_KEY is not set. Please set the key in Railway / .env."
         )
 
-    base_url = (os.getenv("XAI_BASE_URL") or XAI_BASE_URL).strip().strip('"').strip("'")
-    model_name = (os.getenv("XAI_MODEL") or XAI_MODEL).strip().strip('"').strip("'")
+    base_url = (os.getenv("GROQ_BASE_URL") or os.getenv("XAI_BASE_URL") or GROQ_BASE_URL).strip().strip('"').strip("'")
+    model_name = (os.getenv("GROQ_MODEL") or os.getenv("XAI_MODEL") or GROQ_MODEL).strip().strip('"').strip("'")
 
     _llm_instance = OpenAILike(
         model=model_name,
@@ -57,13 +57,13 @@ def verify_llm_connection():
     import logging
     logger = logging.getLogger(__name__)
     
-    key = (os.getenv("GROQ_API_KEY") or os.getenv("XAI_API_KEY") or XAI_API_KEY or "").strip().strip('"').strip("'")
+    key = (os.getenv("GROQ_API_KEY") or os.getenv("XAI_API_KEY") or GROQ_API_KEY or "").strip().strip('"').strip("'")
     if not key:
-        logger.warning("LLM Verification Skipped: Neither GROQ_API_KEY nor XAI_API_KEY is set.")
+        logger.warning("LLM Verification Skipped: GROQ_API_KEY is not set.")
         return
 
-    base_url = (os.getenv("XAI_BASE_URL") or XAI_BASE_URL).strip().strip('"').strip("'")
-    model_name = (os.getenv("XAI_MODEL") or XAI_MODEL).strip().strip('"').strip("'")
+    base_url = (os.getenv("GROQ_BASE_URL") or os.getenv("XAI_BASE_URL") or GROQ_BASE_URL).strip().strip('"').strip("'")
+    model_name = (os.getenv("GROQ_MODEL") or os.getenv("XAI_MODEL") or GROQ_MODEL).strip().strip('"').strip("'")
 
     try:
         logger.info(f"Verifying LLM connection to {model_name} at {base_url}...")

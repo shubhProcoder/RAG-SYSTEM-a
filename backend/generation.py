@@ -606,7 +606,7 @@ def verify_grounding(answer: str, sources: list, context_str: str = "") -> dict:
 
 def generate_response(query: str, context_str: str, sources: list,
                       chat_history: list, mode: str = "User") -> dict:
-    """Constructs the prompt, calls the LLM (Grok), sanitizes and verifies grounding.
+    """Constructs the prompt, calls the LLM (Groq Cloud), sanitizes and verifies grounding.
 
     For User mode: returns structured evidence attribution (NotebookLM-style).
     For other modes: returns standard answer with grounding verification.

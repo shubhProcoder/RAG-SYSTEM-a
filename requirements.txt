@@ -21,7 +21,7 @@ llama-index==0.14.15
 # Vector store integration
 llama-index-vector-stores-chroma>=0.1.0
 
-# OpenAI-like LLM wrapper for Grok (xAI)
+# OpenAI-like LLM wrapper for Groq Cloud
 llama-index-llms-openai-like>=0.1.0
 
 # Local embeddings (via sentence-transformers)

@@ -8,11 +8,15 @@ load_dotenv(override=True)
 # Workspace Root Directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Grok / Groq / OpenAI-compatible LLM Settings
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'")
-XAI_API_KEY = (os.getenv("XAI_API_KEY", "").strip().strip('"').strip("'") or GROQ_API_KEY)
-XAI_BASE_URL = os.getenv("XAI_BASE_URL", "https://api.groq.com/openai/v1" if (GROQ_API_KEY or XAI_API_KEY.startswith("gsk_")) else "https://api.x.ai/v1").strip().strip('"').strip("'")
-XAI_MODEL = os.getenv("XAI_MODEL", "llama-3.3-70b-versatile" if (GROQ_API_KEY or XAI_API_KEY.startswith("gsk_")) else "grok-2-latest").strip().strip('"').strip("'")
+# Groq LLM Settings (OpenAI-compatible protocol)
+GROQ_API_KEY = (os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'") or os.getenv("XAI_API_KEY", "").strip().strip('"').strip("'"))
+GROQ_BASE_URL = (os.getenv("GROQ_BASE_URL", "").strip().strip('"').strip("'") or os.getenv("XAI_BASE_URL", "").strip().strip('"').strip("'") or "https://api.groq.com/openai/v1")
+GROQ_MODEL = (os.getenv("GROQ_MODEL", "").strip().strip('"').strip("'") or os.getenv("XAI_MODEL", "").strip().strip('"').strip("'") or "openai/gpt-oss-120b")
+
+# Backwards compatibility aliases
+XAI_API_KEY = GROQ_API_KEY
+XAI_BASE_URL = GROQ_BASE_URL
+XAI_MODEL = GROQ_MODEL
 
 # Local BGE Embeddings
 EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
@@ -53,11 +57,11 @@ def validate_config():
     else:
         logger.error("CRITICAL: PINECONE_API_KEY is NOT set in environment variables! Document operations will fail.")
 
-    # Check LLM
-    llm_key = os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'") or os.getenv("XAI_API_KEY", "").strip().strip('"').strip("'") or XAI_API_KEY
+    # Check LLM (Groq)
+    llm_key = os.getenv("GROQ_API_KEY", "").strip().strip('"').strip("'") or os.getenv("XAI_API_KEY", "").strip().strip('"').strip("'") or GROQ_API_KEY
     if llm_key:
         masked_llm = llm_key[:6] + "..." + llm_key[-4:] if len(llm_key) > 10 else "***"
-        provider = "Groq" if (llm_key.startswith("gsk_") or "groq" in XAI_BASE_URL.lower()) else "OpenAI-compatible / xAI"
-        logger.info(f"LLM Provider: Configured ({provider}, Model: '{XAI_MODEL}', Base URL: '{XAI_BASE_URL}', Key: {masked_llm})")
+        logger.info(f"LLM Provider: Configured (Groq Cloud, Model: '{GROQ_MODEL}', Base URL: '{GROQ_BASE_URL}', Key: {masked_llm})")
     else:
-        logger.warning("WARNING: Neither GROQ_API_KEY nor XAI_API_KEY is set. Chat will not function.")
+        logger.warning("WARNING: GROQ_API_KEY is not set. Chat will not function.")
+

@@ -38,7 +38,18 @@ async function handleResponse<T>(response: Response): Promise<T> {
     else if (response.status === 404) errorMessage = "The requested resource was not found.";
     else if (response.status === 409) errorMessage = "This document has already been indexed.";
     else if (response.status === 422) errorMessage = "Please check your request and try again.";
-    else if (response.status >= 500) errorMessage = "Unable to reach the RAG backend.";
+    else if (response.status >= 500) {
+      try {
+        const errorBody = await response.json();
+        if (errorBody.detail && typeof errorBody.detail === "string") {
+          errorMessage = errorBody.detail;
+        } else {
+          errorMessage = "Server error (HTTP 500). Please check server logs.";
+        }
+      } catch {
+        errorMessage = "Server error (HTTP 500). Please check server logs.";
+      }
+    }
     else if (response.status === 400) {
       try {
         const errorBody = await response.json();

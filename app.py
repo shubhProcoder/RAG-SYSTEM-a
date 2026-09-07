@@ -5,8 +5,8 @@ import streamlit as st
 from backend.config import (
     validate_config,
     UPLOAD_FOLDER,
-    XAI_API_KEY,
-    XAI_MODEL,
+    GROQ_API_KEY,
+    GROQ_MODEL,
     MAX_FILE_SIZE_MB
 )
 from backend.llm import setup_global_llm
@@ -121,10 +121,10 @@ with st.sidebar:
     # 1. API Status and Warning
     st.subheader("System Status")
     if llm_configured:
-        st.success(f"🟢 LLM Connected\n({XAI_MODEL})")
+        st.success(f"🟢 LLM Connected\n({GROQ_MODEL})")
     else:
         st.error(f"🔴 LLM Offline\n{llm_error_message or 'API Key Missing'}")
-        st.info("💡 Edit the `.env` file to add your `XAI_API_KEY`.")
+        st.info("💡 Edit the `.env` file to add your `GROQ_API_KEY`.")
         
     st.markdown("---")
     

@@ -37,7 +37,8 @@ TOP_K = 5
 BGE_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 EXPECTED_BGE_DIMENSION = 384
 MAX_FILE_SIZE_MB = 100000
-XAI_MODEL = os.getenv("XAI_MODEL", "grok-2-latest")
+GROQ_MODEL = os.getenv("GROQ_MODEL", os.getenv("XAI_MODEL", "openai/gpt-oss-120b"))
+XAI_MODEL = GROQ_MODEL
 DEFAULT_EMBEDDING_PYTHON = Path("offical rag/RAG_ChatBot/venv/bin/python")
 NOT_FOUND_ANSWERS = {
     "Not found in the retrieved context",
@@ -473,9 +474,9 @@ def grounded_answer_without_llm(question: str, docs: list[str], metas: list[dict
 def ask_grok(context: str, question: str) -> dict[str, Any]:
     import requests
 
-    api_key = os.getenv("XAI_API_KEY", "")
-    assert_true(bool(api_key), "RUN_GROK=1 but XAI_API_KEY is not set")
-    base_url = os.getenv("XAI_BASE_URL", "https://api.x.ai/v1")
+    api_key = (os.getenv("GROQ_API_KEY", "") or os.getenv("XAI_API_KEY", "")).strip().strip('"').strip("'")
+    assert_true(bool(api_key), "RUN_GROK=1 but GROQ_API_KEY is not set")
+    base_url = (os.getenv("GROQ_BASE_URL", "") or os.getenv("XAI_BASE_URL", "") or "https://api.groq.com/openai/v1").strip().strip('"').strip("'")
     prompt = (
         "Answer only from the provided context. If the answer is not explicitly present, "
         'respond exactly: "Not found in the retrieved context." Never use outside knowledge. '
@@ -491,17 +492,17 @@ def ask_grok(context: str, question: str) -> dict[str, Any]:
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
             },
-            json={"model": XAI_MODEL, "messages": [{"role": "user", "content": prompt}]},
+            json={"model": GROQ_MODEL, "messages": [{"role": "user", "content": prompt}]},
             timeout=120,
         )
         if response.status_code not in {429, 500, 502, 503, 504}:
             break
         log_event(
-            "grok_retry",
+            "groq_retry",
             {"attempt": attempt, "status_code": response.status_code},
         )
         time.sleep(2 * attempt)
-    assert_true(response is not None, "Grok request was not attempted")
+    assert_true(response is not None, "Groq request was not attempted")
     response.raise_for_status()
     text = response.json()["choices"][0]["message"].get("content", "")
     try:
